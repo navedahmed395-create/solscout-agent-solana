@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.webm
+tools/vid/
+tools/state.json
+probe/
+.netlify/

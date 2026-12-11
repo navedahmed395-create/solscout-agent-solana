@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolScout Agent · Solana long-tail research & guardrail agent (CoinGecko data)</title>
+<meta name="description" content="Autonomous Solana research agent + MCP tool server. Every number in its memos traces to a live CoinGecko / GeckoTerminal or Solana RPC call.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/hunt"><img src="icon.svg" alt="" width="28" height="28"><span><b>SolScout</b> Agent</span></a>
+  <div class="pills" id="pills" aria-label="Data source status"></div>
+  <button class="ghost" id="settingsBtn" title="Optional LLM prose (BYOK)">⚙ LLM</button>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#/hunt" data-t="hunt"><i>01</i> Anomaly Hunter</a>
+  <a href="#/dd" data-t="dd"><i>02</i> Due-Diligence</a>
+  <a href="#/guard" data-t="guard"><i>03</i> Guardrail Policy</a>
+  <a href="#/mcp" data-t="mcp"><i>⌘</i> MCP Tools</a>
+</nav>
+<main id="main">
+  <section class="mission" id="m-hunt" hidden>
+    <aside class="ctl card">
+      <h2>Autonomous Anomaly Hunter</h2>
+      <p class="sub">The agent scans live Solana trending, new and top-volume pools, scores every token against the universe (robust z-scores), drills the top 3 for safety and runs the guardrail policy. No input needed.</p>
+      <label>Min pool liquidity (USD)<input id="huntLiq" type="number" value="15000" min="0" step="1000"></label>
+      <button class="run" id="huntRun">▶ Run agent</button>
+      <p class="tiny">Chain: scan_solana_anomalies → inspect_token_safety ×3 → evaluate_agent_policy</p>
+    </aside>
+    <div class="out" id="o-hunt"><div class="empty">Press <b>Run agent</b> to watch the plan, every live tool call and the brief.</div></div>
+  </section>
+  <section class="mission" id="m-dd" hidden>
+    <aside class="ctl card">
+      <h2>Deep Token Due-Diligence</h2>
+      <p class="sub">Give the agent a Solana symbol or mint. It runs a 4-tool chain and writes a memo where every figure links to the payload behind it.</p>
+      <form id="ddForm"><label>Symbol or mint<input id="ddQ" placeholder="e.g. BONK, JUP or a mint address" autocomplete="off" spellcheck="false"></label>
+      <button class="run" type="submit">▶ Run due-diligence</button></form>
+      <div class="chips" id="ddChips"><span class="tiny">Loading trending tokens…</span></div>
+      <p class="tiny">Chain: search_solana_pools → inspect_token_safety → get_pool_ohlcv_regime → evaluate_agent_policy</p>
+    </aside>
+    <div class="out" id="o-dd"><div class="empty">Pick a trending chip or type a token.</div></div>
+  </section>
+  <section class="mission" id="m-guard" hidden>
+    <aside class="ctl card">
+      <h2>Pre-Trade Guardrail Policy</h2>
+      <p class="sub">Machine-readable rules an autonomous trading agent must pass. Batch-evaluate the live Solana set: ALLOW / CAUTION / BLOCK.</p>
+      <div class="row2"><label>Trade size (USD)<input id="gSize" type="number" min="1" value="1000"></label>
+      <label>Universe<select id="gUni"><option value="trending">Trending pools</option><option value="new">New pools</option></select></label></div>
+      <div id="rules"></div>
+      <label>Missing data counts as<select id="gUnknown"><option>CAUTION</option><option>BLOCK</option><option>ALLOW</option></select></label>
+      <div class="row2"><button class="run" id="guardRun">▶ Evaluate live set</button><button class="ghost" id="polExport">⬇ Policy JSON</button></div>
+    </aside>
+    <div class="out" id="o-guard"><div class="empty">Tune the rules, then evaluate the live trending set.</div></div>
+  </section>
+  <section class="mission one" id="m-mcp" hidden>
+    <div class="card">
+      <h2>Use SolScout from any MCP agent</h2>
+      <p class="sub">The same 5 tools run as a zero-dependency stdio MCP server: <code>node mcp/server.mjs</code>. Keyless by default; set <code>COINGECKO_API_KEY</code> to use your CoinGecko plan.</p>
+      <div class="cfg"><div><h3>Claude Desktop <small>claude_desktop_config.json</small></h3><pre id="cfgClaude"></pre><button class="ghost copy" data-for="cfgClaude">Copy</button></div>
+      <div><h3>Cursor <small>.cursor/mcp.json</small></h3><pre id="cfgCursor"></pre><button class="ghost copy" data-for="cfgCursor">Copy</button></div></div>
+    </div>
+    <div class="card"><h2>Tool schema inspector</h2><div id="schemas"></div></div>
+    <div class="card"><h2>Try a tool live</h2>
+      <div class="row2"><label>Tool<select id="tryTool"></select></label><button class="run" id="tryRun">▶ tools/call</button></div>
+      <label>arguments (JSON)<textarea id="tryArgs" rows="4" spellcheck="false"></textarea></label>
+      <div id="tryOut"></div></div>
+  </section>
+</main>
+<footer class="foot">
+  <span>Data powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> &amp; <a href="https://www.geckoterminal.com/solana/pools" target="_blank" rel="noopener">GeckoTerminal</a> · authorities verified on Solana mainnet RPC · read-only, not financial advice</span>
+  <a href="https://github.com/navedahmed395-create/solscout-agent-solana" target="_blank" rel="noopener">Source &amp; MCP server on GitHub</a>
+</footer>
+<dialog id="settings"><form method="dialog" class="card">
+  <h2>Optional LLM prose (bring your own key)</h2>
+  <p class="sub">The agent works fully without an LLM. If you add an OpenAI-compatible key, a "Write prose" button turns the verified trace into a narrative. The key stays in this browser's localStorage and is sent only to the base URL below.</p>
+  <label>Base URL<input id="llmBase" placeholder="https://api.openai.com/v1"></label>
+  <label>Model<input id="llmModel" placeholder="gpt-4o-mini"></label>
+  <label>API key<input id="llmKey" type="password" autocomplete="off" placeholder="sk-…"></label>
+  <div class="row2"><button class="run" value="save" id="llmSave">Save</button><button class="ghost" value="clear" id="llmClear">Clear key</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

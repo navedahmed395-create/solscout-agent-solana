@@ -1,0 +1,20 @@
+{
+  "name": "solscout-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SolScout Agent: Solana long-tail research & guardrail agent + stdio MCP server on live CoinGecko data",
+  "type": "module",
+  "bin": {
+    "solscout-mcp": "mcp/server.mjs"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs 8095",
+    "mcp": "node mcp/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "smoke:live": "node tools/smoke-live.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

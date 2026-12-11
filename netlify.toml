@@ -1,0 +1,16 @@
+[build]
+  publish = "web"
+
+[functions]
+  directory = "netlify/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/core/*"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"
