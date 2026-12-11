@@ -10,7 +10,7 @@ const W = (p, s, t = 170000) => p.waitForSelector(s, { timeout: t });
   await p.goto(URL + '#/dd/JUP'); await W(p, '#o-dd .verdict');
   await p.goto(URL + '#/guard'); await p.click('#guardRun'); await W(p, '#o-guard .verdict');
   await c.storageState({ path: 'tools/state.json' }); await c.close(); console.log('warm done'); }
-await new Promise((r) => setTimeout(r, 30000));
+await new Promise((r) => setTimeout(r, 15000));
 fs.rmSync('tools/vid', { recursive: true, force: true });
 const ctx = await b.newContext({ ...opts, storageState: 'tools/state.json', recordVideo: { dir: 'tools/vid', size: { width: 1280, height: 720 } } });
 const p = await ctx.newPage(); const t0 = Date.now();
